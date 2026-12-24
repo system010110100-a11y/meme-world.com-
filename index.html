@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#171329">
+<title>MEME WORLD — мир мемов</title>
+<style>
+:root{--bg:#100e1b;--panel:#1b1830;--panel2:#25213d;--text:#f8f6ff;--muted:#b8b2cc;--pink:#ff5ca8;--yellow:#ffd45c;--cyan:#65e6df}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 15% 0%,#34204b 0,transparent 34%),var(--bg);color:var(--text);font:16px/1.45 system-ui,-apple-system,Segoe UI,sans-serif}
+header{padding:25px max(18px,calc((100% - 1120px)/2));display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap;border-bottom:1px solid #ffffff18;background:#100e1bdc;position:sticky;top:0;z-index:5;backdrop-filter:blur(12px)}
+.logo{font-size:clamp(24px,5vw,34px);font-weight:1000;letter-spacing:-1.5px}.logo span{color:var(--pink)}.tag{color:var(--muted);font-size:13px}
+main{max-width:1120px;margin:auto;padding:26px 18px 60px}.hero{padding:28px;border:1px solid #ffffff20;border-radius:25px;background:linear-gradient(120deg,#39214c,#242044 65%,#173b46);margin-bottom:22px}
+.hero h1{font-size:clamp(28px,6vw,48px);line-height:1.03;margin:0 0 10px}.hero p{color:#e0d9ef;margin:0;max-width:620px}
+.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:18px 0}.search{flex:1;min-width:190px}input,select,button{font:inherit;border:0;border-radius:13px;padding:12px 15px}input,select{background:var(--panel2);color:var(--text);outline:1px solid #ffffff16}button{cursor:pointer;background:var(--pink);color:#210d1b;font-weight:800}button.secondary{background:var(--panel2);color:var(--text);outline:1px solid #ffffff1c}button:hover{filter:brightness(1.1);transform:translateY(-1px)}.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 20px}.chip{background:var(--panel);color:var(--muted);outline:1px solid #ffffff18}.chip.active{background:var(--yellow);color:#251b08}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:16px}.card{overflow:hidden;border-radius:19px;background:var(--panel);border:1px solid #ffffff18;box-shadow:0 8px 30px #0003}.art{min-height:220px;aspect-ratio:4/3;display:grid;place-items:center;padding:22px;text-align:center;font-size:clamp(25px,4vw,37px);font-weight:1000;line-height:1.12;letter-spacing:-1px;position:relative;overflow:hidden}.art small{display:block;font-size:12px;letter-spacing:2px;text-transform:uppercase;margin-bottom:12px;opacity:.8}.art .emoji{font-size:54px;display:block;margin-bottom:10px}.cardfoot{padding:12px 13px;display:flex;align-items:center;justify-content:space-between;gap:8px}.cardfoot strong{font-size:14px}.actions{display:flex;gap:7px}.actions button{padding:8px 10px;font-size:13px}.like{background:#38223b;color:#ff8fc1}.empty{padding:35px;text-align:center;color:var(--muted);background:var(--panel);border-radius:18px}.hint{color:var(--muted);font-size:13px;margin-top:18px}.modal{position:fixed;inset:0;background:#080711ed;z-index:10;display:none;place-items:center;padding:18px}.modal.open{display:grid}.modalbox{max-width:720px;width:100%;background:var(--panel);border-radius:22px;padding:14px;max-height:90vh;overflow:auto}.modal .art{aspect-ratio:4/3;border-radius:14px;font-size:clamp(30px,7vw,58px)}.modalbar{display:flex;justify-content:space-between;align-items:center;padding:8px 2px}.footer{text-align:center;color:var(--muted);font-size:13px;padding:30px 10px}
+@media(max-width:520px){header{position:static}.hero{padding:22px}.grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.art{min-height:165px;padding:13px;font-size:23px}.art .emoji{font-size:40px}.cardfoot{padding:9px;align-items:flex-start;flex-direction:column}.actions{width:100%}.actions button{flex:1}}
+</style>
+</head>
+<body>
+<header><div><div class="logo">MEME <span>WORLD</span> 😂</div><div class="tag">Территория хорошего настроения</div></div><button id="uploadTop">＋ Добавить мем</button></header>
+<main>
+<section class="hero"><h1>Смешно? Тогда ты по адресу.</h1><p>Листай мемы, ставь лайки и добавляй свои картинки. Добро пожаловать в MEME WORLD!</p></section>
+<div class="toolbar"><input class="search" id="search" placeholder="🔎 Найти мем..." aria-label="Поиск мемов"><select id="sort" aria-label="Сортировка"><option value="new">Сначала новые</option><option value="popular">Сначала популярные</option></select><button class="secondary" id="likedOnly">♥ Мои лайки</button></div>
+<div class="chips" id="chips"></div>
+<section class="grid" id="grid"></section>
+<p class="hint">Подсказка: нажми на картинку, чтобы открыть её крупнее. Загруженные изображения и лайки сохраняются в этом браузере на твоём устройстве.</p>
+</main>
+<div class="footer">MEME WORLD · Сделано для улыбок ✨</div>
+<div class="modal" id="modal"><div class="modalbox"><div class="modalbar"><strong id="modalTitle">Мем</strong><button class="secondary" id="closeModal">✕ Закрыть</button></div><div class="art" id="modalArt"></div></div></div>
+<input type="file" id="fileInput" accept="image/*" multiple hidden>
+<script>
+const seed=[
+ {id:1,cat:'Жиза',emoji:'😴',top:'ПЛАНЫ НА НЕДЕЛЮ',text:'Сегодня точно лягу спать пораньше',bottom:'03:17 — всё ещё в телефоне',bg:'linear-gradient(135deg,#ffb36b,#ff6b91)',fg:'#341326'},
+ {id:2,cat:'Школа',emoji:'📚',top:'УЧИТЕЛЬ:',text:'Это будет лёгкая контрольная',bottom:'Первый вопрос:',bg:'linear-gradient(135deg,#83d8ff,#7868d8)',fg:'#10183a'},
+ {id:3,cat:'Животные',emoji:'🐈',top:'КОТ, КОГДА ТЫ ЕГО ЗОВЁШЬ',text:'Я тебя слышу. Но нет.',bottom:'У него свои планы',bg:'linear-gradient(135deg,#f7dc78,#f08a5d)',fg:'#38210f'},
+ {id:4,cat:'Игры',emoji:'🎮',top:'КОГДА ОСТАЛСЯ 1% ЗДОРОВЬЯ',text:'Я ЕЩЁ МОГУ!',bottom:'*экран становится серым*',bg:'linear-gradient(135deg,#69e2c1,#258c9b)',fg:'#092e35'},
+ {id:5,cat:'Жиза',emoji:'🧠',top:'МОЗГ В 2 ЧАСА НОЧИ',text:'А ПОМНИШЬ ТОТ НЕЛОВКИЙ МОМЕНТ?',bottom:'И сон отменяется',bg:'linear-gradient(135deg,#d6a4ff,#ff91c8)',fg:'#35133b'},
+ {id:6,cat:'Школа',emoji:'✏️',top:'Я ДОМА:',text:'Сейчас быстро сделаю уроки',bottom:'Через 5 минут: ищу мемы',bg:'linear-gradient(135deg,#9be7a5,#58b9a2)',fg:'#103126'},
+ {id:7,cat:'Игры',emoji:'🏆',top:'КОМАНДА:',text:'ПОСЛЕДНИЙ РАУНД!',bottom:'Прошло ещё три часа',bg:'linear-gradient(135deg,#ffda79,#ff8b5e)',fg:'#3b210d'},
+ {id:8,cat:'Животные',emoji:'🐶',top:'СОБАКА УСЛЫШАЛА СЛОВО «ГУЛЯТЬ»',text:'🚀 РЕЖИМ ТУРБО',bottom:'Обувь? Потом!',bg:'linear-gradient(135deg,#a4c8ff,#9b8bff)',fg:'#171a46'}
+];
+let memes=[...seed], category='Все', likedOnly=false, likes=new Set(JSON.parse(localStorage.getItem('mw_likes')||'[]')), nextId=9;
+const $=s=>document.querySelector(s);
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function art(m){if(m.image)return `<div class="art" style="background:#111"><img src="${m.image}" alt="${esc(m.title)}" style="width:100%;height:100%;max-height:340px;object-fit:contain"></div>`;return `<div class="art" style="background:${m.bg};color:${m.fg}"><div><small>${esc(m.top)}</small><span class="emoji">${m.emoji}</span>${esc(m.text)}<small style="margin-top:13px">${esc(m.bottom)}</small></div></div>`}
+function render(){let cats=['Все',...new Set(memes.map(m=>m.cat))];$('#chips').innerHTML=cats.map(c=>`<button class="chip ${c===category?'active':''}" data-cat="${esc(c)}">${esc(c)}</button>`).join('');
+let q=$('#search').value.toLowerCase();let list=memes.filter(m=>(category==='Все'||m.cat===category)&&(!likedOnly||likes.has(m.id))&&(`${m.title||''} ${m.top||''} ${m.text||''} ${m.bottom||''} ${m.cat}`.toLowerCase().includes(q)));
+if($('#sort').value==='popular')list.sort((a,b)=>(likes.has(b.id)?1:0)-(likes.has(a.id)?1:0));else list.reverse();
+$('#grid').innerHTML=list.length?list.map(m=>`<article class="card" data-open="${m.id}">${art(m)}<div class="cardfoot"><strong>${esc(m.title||m.cat)}</strong><div class="actions"><button class="like" data-like="${m.id}">${likes.has(m.id)?'♥':'♡'} ${likes.has(m.id)?'Нравится':'Лайк'}</button><button class="secondary" data-share="${m.id}">↗</button></div></div></article>`).join(''):'<div class="empty">Пока здесь пусто. Добавь первый мем! 😄</div>';
+}
+function toggleLike(id){likes.has(id)?likes.delete(id):likes.add(id);localStorage.setItem('mw_likes',JSON.stringify([...likes]));render()}
+function openMeme(id){let m=memes.find(x=>x.id===id);if(!m)return;$('#modalTitle').textContent=m.title||m.cat;$('#modalArt').innerHTML=art(m);$('#modal').classList.add('open')}
+$('#chips').addEventListener('click',e=>{let b=e.target.closest('[data-cat]');if(b){category=b.dataset.cat;render()}});
+$('#grid').addEventListener('click',e=>{let l=e.target.closest('[data-like]'),s=e.target.closest('[data-share]'),c=e.target.closest('[data-open]');if(l){toggleLike(+l.dataset.like);return}if(s){let m=memes.find(x=>x.id===+s.dataset.share);let t=`${m.title||m.text||'Мем'} — MEME WORLD`;if(navigator.share)navigator.share({title:'MEME WORLD',text:t}).catch(()=>{});else if(navigator.clipboard)navigator.clipboard.writeText(t).then(()=>alert('Текст скопирован!'));return}if(c)openMeme(+c.dataset.open)});
+$('#search').addEventListener('input',render);$('#sort').addEventListener('change',render);$('#likedOnly').addEventListener('click',()=>{likedOnly=!likedOnly;$('#likedOnly').textContent=likedOnly?'♥ Показать все':'♥ Мои лайки';render()});
+$('#uploadTop').onclick=()=>$('#fileInput').click();$('#fileInput').onchange=e=>{[...e.target.files].forEach(file=>{if(!file.type.startsWith('image/'))return;let r=new FileReader();r.onload=()=>{memes.push({id:nextId++,cat:'Мои мемы',title:file.name.replace(/\.[^.]+$/,''),image:r.result});render()};r.readAsDataURL(file)});e.target.value=''};
+$('#closeModal').onclick=()=>$('#modal').classList.remove('open');$('#modal').onclick=e=>{if(e.target===$('#modal'))$('#modal').classList.remove('open')};
+render();
+</script>
+</body></html>
